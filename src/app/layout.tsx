@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Analise } from "@/components/analise";
+import { RegistrarSw } from "@/components/registrar-sw";
 import { ENDERECO_PUBLICO } from "@/lib/endereco";
 import "./globals.css";
 
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-full flex-col">
         {children}
         <Analise />
+        <RegistrarSw />
       </body>
     </html>
   );

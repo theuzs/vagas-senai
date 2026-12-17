@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f1419" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="robots" content="noindex" />
+    <title>Sem conexão · Vagas SENAI Blumenau</title>
+    <style>
+      /* Cores de src/app/globals.css. A página não pode depender de outro arquivo: ela abre sem rede. */
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        box-sizing: border-box;
+        border: 4px dashed #fbbf24;
+        background: #2a2a2a repeating-linear-gradient(135deg, transparent 0 8px, rgb(255 255 255 / 0.06) 8px 16px);
+        color: #eef3f7;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        text-align: center;
+      }
+      main {
+        max-width: 36ch;
+        font-size: clamp(1.05rem, 2vw, 1.8rem);
+      }
+      svg {
+        width: 64px;
+        height: 64px;
+        color: #fbbf24;
+      }
+      h1 {
+        margin: 16px 0 8px;
+        color: #fbbf24;
+        font-size: clamp(2rem, 6vw, 5rem);
+        font-weight: 900;
+      }
+      p {
+        margin: 0 0 20px;
+        font-size: clamp(1.05rem, 2vw, 1.8rem);
+        line-height: 1.5;
+      }
+      button {
+        min-height: 48px;
+        padding: 0 24px;
+        border: 2px solid #fbbf24;
+        border-radius: 12px;
+        background: #182028;
+        color: #eef3f7;
+        font: inherit;
+        font-weight: 700;
+      }
+      button:focus-visible {
+        outline: 3px solid #3b82f6;
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3 2.5 20h19L12 3Z" />
+        <path d="M12 9v5" />
+        <path d="M12 17.5h.01" />
+      </svg>
+      <h1>SEM DADOS</h1>
+      <p>Sem conexão, a página não sabe quantas vagas estão livres. Confira a internet do aparelho. A página tenta abrir de novo sozinha.</p>
+      <button type="button" id="tentar">Tentar de novo</button>
+    </main>
+    <script>
+      // O endereço pedido continua na barra: recarregar abre a página certa.
+      document.getElementById("tentar").addEventListener("click", function () {
+        location.reload();
+      });
+      // Só recarrega sozinha quando o servidor responde sem erro. Com um 502 a guarita cairia numa
+      // tela de erro sem nova tentativa, e ninguém sai dela sem teclado. O 404 tem tela própria.
+      function tentarSozinha() {
+        fetch(location.href, { method: "HEAD", cache: "no-store" }).then(
+          function (resposta) {
+            if (resposta.ok || resposta.status === 404) location.reload();
+          },
+          function () {
+            // Ainda sem rede: a próxima tentativa vem daqui a 15 s ou quando a conexão voltar.
+          },
+        );
+      }
+      addEventListener("online", tentarSozinha);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") tentarSozinha();
+      });
+      setInterval(tentarSozinha, 15000);
+    </script>
+  </body>
+</html>

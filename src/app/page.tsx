@@ -1,6 +1,7 @@
 import { preconnect, prefetchDNS } from "react-dom";
-import { ConviteInstalar } from "@/components/convite-instalar";
+import { AtualizarApp } from "@/components/atualizar-app";
 import { EnviarLink } from "@/components/enviar-link";
+import { InstalarApp } from "@/components/instalar-app";
 import { PainelVagas } from "@/components/painel-vagas";
 import { configuracaoSupabase } from "@/lib/vagas/configuracao";
 
@@ -18,7 +19,8 @@ export default function Pagina() {
 
       <PainelVagas configuracao={config} />
 
-      <ConviteInstalar />
+      <InstalarApp />
+      <AtualizarApp />
 
       <footer className="mt-auto flex flex-col gap-3 pt-4 text-xs text-texto-secundario">
         <p>

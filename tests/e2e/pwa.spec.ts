@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Route } from "@playwright/test";
 import { linha, supabaseFalso } from "./supabase-falso";
 
 const agoraIso = () => new Date().toISOString();
@@ -88,41 +88,95 @@ test("em paisagem no celular o primeiro cartão aparece sem rolar", async ({ bro
   }
 });
 
-test("convite de instalação só no iPhone, a partir da segunda visita", async ({ browser }) => {
-  const iphone = await browser.newContext({
-    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
-    viewport: { width: 390, height: 844 },
-  });
-  const page = await iphone.newPage();
-  await page.addInitScript(() => {
-    window.addEventListener("beforeinstallprompt", () => {
-      (window as unknown as { __prompt: boolean }).__prompt = true;
-    });
-  });
+const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
+
+test("no Android o cartão abre a instalação do navegador; sem o convite, mostra o menu", async ({ page }) => {
   await supabaseFalso(page, { bolsoes: [linha("A", "Bloco A", 1, "0000", agoraIso())], agora: agoraIso });
   await page.goto("/");
-  await expect(page.getByTestId("cartao-A")).toHaveAttribute("data-situacao", "livre");
-  await expect(page.getByTestId("convite-instalar")).toHaveCount(0);
-  await page.reload();
-  await expect(page.getByTestId("convite-instalar")).toContainText("Adicionar à Tela de Início");
-  const h = (await page.getByTestId("secao-A").boundingBox())!;
-  const convite = (await page.getByTestId("convite-instalar").boundingBox())!;
-  expect(convite.y).toBeGreaterThan(h.y);
-  await page.getByRole("button", { name: "Fechar" }).click();
-  await page.reload();
-  await expect(page.getByTestId("cartao-A")).toHaveAttribute("data-situacao", "livre");
-  await expect(page.getByTestId("convite-instalar")).toHaveCount(0);
-  await iphone.close();
+  const cartao = page.getByTestId("instalar-app");
+  await expect(cartao.getByRole("heading", { name: "Usar como app no celular" })).toBeVisible();
+  // As vagas vêm primeiro: o cartão fica abaixo da última seção.
+  const secao = (await page.getByTestId("secao-A").boundingBox())!;
+  expect((await cartao.boundingBox())!.y).toBeGreaterThan(secao.y + secao.height);
 
-  const android = await browser.newContext({ viewport: { width: 360, height: 740 } });
-  const p2 = await android.newPage();
-  await supabaseFalso(p2, { bolsoes: [linha("A", "Bloco A", 1, "0000", agoraIso())], agora: agoraIso });
-  await p2.goto("/");
-  await p2.reload();
-  await p2.reload();
-  await expect(p2.getByTestId("cartao-A")).toHaveAttribute("data-situacao", "livre");
-  await expect(p2.getByTestId("convite-instalar")).toHaveCount(0);
-  await android.close();
+  const botao = cartao.getByRole("button", { name: "Instalar o app" });
+  await botao.click();
+  await expect(cartao).toContainText("Toque em Instalar app ou em Adicionar à tela inicial.");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+  // O convite de verdade não chega numa janela anônima; este faz o papel dele.
+  await page.evaluate(() => {
+    const evento = new Event("beforeinstallprompt", { cancelable: true });
+    Object.assign(evento, { prompt: async () => {}, userChoice: Promise.resolve({ outcome: "accepted" }) });
+    window.dispatchEvent(evento);
+  });
+  await expect(cartao).not.toContainText("Toque em Instalar app");
+  await botao.click();
+  await expect(cartao).toContainText("A instalação começou.");
+  await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
+  await expect(cartao).toContainText("O app foi instalado.");
+  await expect(botao).toHaveCount(0);
+});
+
+test("no iPhone o cartão mostra o passo a passo e some dentro do app instalado", async ({ browser }) => {
+  const contexto = await browser.newContext({ userAgent: IPHONE, viewport: { width: 375, height: 667 } });
+  const page = await contexto.newPage();
+  await supabaseFalso(page, { bolsoes: [linha("A", "Bloco A", 1, "0000", agoraIso())], agora: agoraIso });
+  await page.goto("/");
+  const cartao = page.getByTestId("instalar-app");
+  await expect(cartao.getByRole("listitem")).toHaveCount(3);
+  await expect(cartao).toContainText("Adicionar à Tela de Início");
+  await expect(cartao.getByRole("button")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+
+  await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+  await page.reload();
+  await expect(page.getByTestId("cartao-A")).toHaveAttribute("data-situacao", "livre");
+  await expect(cartao).toHaveCount(0);
+  await contexto.close();
+});
+
+test("a versão publicada responde em /versao e o cartão não aparece na guarita", async ({ page, request }) => {
+  const resposta = await request.get("/versao");
+  expect(resposta.ok()).toBe(true);
+  expect((await resposta.json()).versao).toMatch(/^([0-9a-f]{7}|local)$/);
+  await page.goto("/guarita");
+  await expect(page.getByTestId("marca")).toHaveCount(1);
+  await expect(page.getByTestId("instalar-app")).toHaveCount(0);
+});
+
+test("sem internet, o app instalado abre em SEM DADOS e volta sozinho com a rede", async ({ browser }) => {
+  test.skip(!process.env.E2E_BASE_URL, "O service worker só é registrado no build de produção.");
+  const contexto = await browser.newContext({ serviceWorkers: "allow", viewport: { width: 360, height: 740 } });
+  const page = await contexto.newPage();
+  await supabaseFalso(page, { bolsoes: [linha("A", "Bloco A", 1, "0000", agoraIso())], agora: agoraIso });
+  await page.goto("/");
+  await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+
+  // O aparelho guarda só a tela sem internet: nenhuma página, arquivo ou resposta do Supabase.
+  const guardados = await page.evaluate(async () => {
+    const nomes = await caches.keys();
+    const listas = await Promise.all(nomes.map(async (n) => (await (await caches.open(n)).keys()).map((r) => new URL(r.url).pathname)));
+    return listas.flat();
+  });
+  expect(guardados).toEqual(["/offline.html"]);
+
+  await contexto.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "SEM DADOS" })).toBeVisible();
+  expect(await page.locator("main").innerText()).not.toMatch(/\d/);
+  expect((await page.getByRole("button", { name: "Tentar de novo" }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+
+  // A rede volta com o servidor em erro: a tela continua tentando, sem cair na página de erro.
+  const comErro = async (rota: Route) => rota.fulfill({ status: 502, body: "" });
+  await contexto.route("**/", comErro);
+  await contexto.setOffline(false);
+  await page.waitForTimeout(1_000);
+  await expect(page.getByRole("heading", { name: "SEM DADOS" })).toBeVisible();
+  await contexto.unroute("**/", comErro);
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect(page.getByTestId("cartao-A")).toHaveAttribute("data-situacao", "livre", { timeout: 25_000 });
+  await contexto.close();
 });
 
 test("os chunks até o primeiro número não trazem as mensagens do zod em outros idiomas", async ({ page }) => {

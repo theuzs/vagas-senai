@@ -25,6 +25,8 @@ export default defineConfig({
     trace: "retain-on-failure",
     locale: "pt-BR",
     timezoneId: "America/Sao_Paulo",
+    // O service worker tem teste próprio em pwa.spec.ts; nos outros ele ficaria no meio das rotas falsas.
+    serviceWorkers: "block",
   },
   projects: [
     {

@@ -60,7 +60,7 @@ D15. **Página local da placa mostra SEM DADOS depois de 20 s sem resposta.** É
 
 D16. **A fonte Inter sai.** A página usa a fonte do sistema, a mesma da página local da placa. Isso tira 47,6 KB do caminho até o primeiro número.
 
-D17. **Convite de instalação só no iPhone, sem `beforeinstallprompt`.** O Chrome do Android já oferece a instalação, e o guia do Next desaconselha o botão próprio.
+D17. (Substituída em 17/12/2026 pela decisão 63 de `docs/DECISOES.md`.) **Convite de instalação só no iPhone, sem `beforeinstallprompt`.** O Chrome do Android já oferece a instalação, e o guia do Next desaconselha o botão próprio.
 
 D18. **Só tema escuro.** A página ignora o tema claro do sistema, porque o uso é à noite e a tela da guarita fica ligada no escuro.
 
@@ -636,6 +636,9 @@ Leia `generate-metadata.md:241-289, 391-428, 1344-1378` e `opengraph-image.md:15
 **Pronto quando.** E2E: HTML de `/` e `/guarita` com `link[rel=preconnect][href$=".supabase.co"][crossorigin]`; `/qr` sem; HTML de `/` sem `link[rel=preload][as=font]`. Depois do build, `.next/static/media` sem woff2.
 
 ### UX-50 · Instrução de instalação no iPhone
+
+Substituído em 17/12/2026 pela decisão 63 de `docs/DECISOES.md`: o cartão "Usar como app no celular" atende o Android e o iPhone.
+
 (QRP-10, MOT-15, PRD-13) · Telas: pwa, celular · Impacto: baixo · Esforço: P
 
 **Problema.** No iPhone, o Safari não oferece a instalação, e quem vem toda noite precisa do QR ou do endereço.
@@ -753,13 +756,13 @@ Leia `generate-metadata.md:241-289, 391-428, 1344-1378` e `opengraph-image.md:15
 - **Grade ajustável na guarita (EST-06, VIS-01):** a barra do UX-08 resolve o corte e libera altura; a grade continua no celular.
 - **Link "Avisar erro" para o motorista (LAC-03, PRD-11):** o motorista está dirigindo e não sabe o número da vaga; o UX-58 detecta o sensor travado sozinho.
 - **"Carregando" neutro, sem alerta, na primeira carga (EST-03, QRP-03):** contraria a regra do estado inicial; só o texto muda (UX-05).
-- **Botão próprio de instalação com `beforeinstallprompt` (MOT-15, PRD-13):** esconde a mini-barra do Chrome, e o guia do Next desaconselha.
+- **Botão próprio de instalação com `beforeinstallprompt` (MOT-15, PRD-13; entrou em 17/12/2026, decisão 63):** esconde a mini-barra do Chrome, e o guia do Next desaconselha.
 - **Destaque de 20 s e lista das últimas mudanças na guarita (VIG-06):** o cartão inteiro já muda de cor; o UX-63 cobre quem não olha a tela.
 - **Deslocar a tela 3 px contra marca no monitor (VIG-16):** nada indica monitor OLED; desligar fora do horário pelo Windows resolve.
 - **Botão "Mostrar as 500 vagas" (MOT-13):** as placas têm 5 vagas e a grade já funciona com 500.
 - **Folhas por entrada de bloco e QR de demonstração (QRP-13):** a folha geral serve em qualquer entrada, e um QR de demonstração colado levaria motoristas a números falsos.
 - **Foco programático ao seguir a âncora (ACE-11):** os navegadores já movem o ponto de partida do teclado; o UX-39 cuida do destaque visual.
 - **Tema claro (VIS-16):** dobraria tokens e capturas para uma tela usada à noite.
-- **Service worker para modo offline (QRP-08):** sem ganho claro, e a especificação 3.4 só o permite se for preciso.
+- **Service worker para modo offline (QRP-08; entrou em 17/12/2026, decisão 63, sem guardar dado de vaga):** sem ganho claro, e a especificação 3.4 só o permite se for preciso.
 - **Trocar o supabase-js por `@supabase/realtime-js` (QRP-02):** ganho de 41 KB com risco alto; vale um item próprio depois do UX-17.
 - **Itens "Manter" (MOT-16, MOT-17, MOT-18, PRD-15, ESP-15, ESP-16, ESP-17):** já estão implementados, e as proteções foram para o UX-01 e para os itens de firmware.
