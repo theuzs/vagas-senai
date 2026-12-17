@@ -38,11 +38,17 @@ test("manifest responde com nome, modo standalone, orientação livre e ícones 
 
 test("favicon, Open Graph e títulos", async ({ page, request }) => {
   await page.goto("/");
-  const icon = await page.locator('link[rel="icon"]').first().getAttribute("href");
+  const icon = await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute("href");
   expect(icon).toBeTruthy();
   const r = await request.get(icon!);
   expect(r.ok()).toBe(true);
   expect(r.headers()["content-type"]).toContain("image/svg+xml");
+
+  // Navegador antigo e atalho do Windows pedem o .ico: 16, 32 e 48 px no mesmo arquivo.
+  const ico = await request.get("/favicon.ico");
+  expect(ico.ok()).toBe(true);
+  const bytes = await ico.body();
+  expect([0, 1, 2].map((i) => bytes.readUInt8(6 + 16 * i))).toEqual([16, 32, 48]);
 
   const og = await page.locator('meta[property="og:image"]').first().getAttribute("content");
   expect(og).toMatch(/^https:\/\/vagas\.rubysistemas\.com\.br\//);

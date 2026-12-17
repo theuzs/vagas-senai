@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Versão para a aba do navegador. Cada 32 unidades valem 1 px no ícone de 16 px: as bordas caem
+       na grade de pixels, e o carro continua nítido. -->
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#22303c"/>
+      <stop offset="1" stop-color="#0f1419"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#fundo)"/>
+  <path d="M64 448V128a64 64 0 0 1 64-64h256a64 64 0 0 1 64 64v320" fill="none" stroke="#22c55e" stroke-width="64" stroke-linecap="round"/>
+  <path d="M196 160h120a24 24 0 0 1 23 18l29 110a16 16 0 0 1 16 16v100a12 12 0 0 1-12 12h-40a12 12 0 0 1-12-12v-20H192v20a12 12 0 0 1-12 12h-40a12 12 0 0 1-12-12V304a16 16 0 0 1 16-16l29-110a24 24 0 0 1 23-18Z" fill="#eef3f7"/>
+  <path d="M200 192h112l20 64H180Z" fill="#1a242d"/>
+  <path d="M160 320h32v32h-32ZM320 320h32v32h-32Z" fill="#1a242d"/>
+</svg>

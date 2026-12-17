@@ -161,7 +161,7 @@ Visual:
 ### 3.4 PWA
 
 - `app/manifest.ts` (rota de metadados do Next): nome "Vagas SENAI Blumenau", nome curto "Vagas", `display: standalone`, cores do tema.
-- Ícones 192, 512, 512 maskable e apple-touch-icon 180, gerados por script a partir de `public/icone.svg`.
+- Ícones 192, 512, 512 maskable e apple-touch-icon 180, gerados por script a partir de `public/icone.svg`, e `favicon.ico` a partir de `public/icone-aba.svg` (decisão 64).
 - Nada de service worker guardando dados em cache. Se algum navegador exigir service worker para instalar, ele só repassa para a rede.
 - Cartão "Usar como app no celular" na página das vagas, com o botão "Instalar o app" no Android e o passo a passo no iPhone (decisão 63).
 

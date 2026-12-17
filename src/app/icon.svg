@@ -1,8 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="96" fill="#0f1419"/>
-  <rect x="56" y="56" width="400" height="400" rx="72" fill="#182028" stroke="#2c3a47" stroke-width="12"/>
-  <!-- letra P de "parar", "pátio", "pode" -->
-  <path d="M168 400V112h112c62 0 104 40 104 94s-42 94-104 94h-54v100Zm58-152h52c30 0 48-18 48-42s-18-42-48-42h-52Z" fill="#eef3f7"/>
-  <!-- vaga livre: ponto verde -->
-  <circle cx="380" cy="380" r="46" fill="#22c55e"/>
+  <!-- Versão para a aba do navegador. Cada 32 unidades valem 1 px no ícone de 16 px: as bordas caem
+       na grade de pixels, e o carro continua nítido. -->
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#22303c"/>
+      <stop offset="1" stop-color="#0f1419"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#fundo)"/>
+  <path d="M64 448V128a64 64 0 0 1 64-64h256a64 64 0 0 1 64 64v320" fill="none" stroke="#22c55e" stroke-width="64" stroke-linecap="round"/>
+  <path d="M196 160h120a24 24 0 0 1 23 18l29 110a16 16 0 0 1 16 16v100a12 12 0 0 1-12 12h-40a12 12 0 0 1-12-12v-20H192v20a12 12 0 0 1-12 12h-40a12 12 0 0 1-12-12V304a16 16 0 0 1 16-16l29-110a24 24 0 0 1 23-18Z" fill="#eef3f7"/>
+  <path d="M200 192h112l20 64H180Z" fill="#1a242d"/>
+  <path d="M160 320h32v32h-32ZM320 320h32v32h-32Z" fill="#1a242d"/>
 </svg>
