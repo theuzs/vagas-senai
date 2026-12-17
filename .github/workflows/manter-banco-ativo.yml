@@ -1,24 +1,48 @@
 # O plano gratuito do Supabase pausa o projeto depois de uma semana sem chamadas à API.
-# Enquanto nenhuma placa publica, este ping diário conta como atividade e evita a pausa.
+# Enquanto nenhuma placa publica, este ping conta como atividade e evita a pausa.
 # Usa só a chave publishable, que é pública, e chama vagas.agora(), que não grava nada.
+#
+# O DNS do runner do GitHub às vezes não resolve *.supabase.co (curl sai com código 6).
+# Por isso o ping tenta até 6 vezes e, a partir da 3ª, resolve o nome por DNS sobre HTTPS
+# (Cloudflare e Google), sem depender do DNS do runner. E roda duas vezes por dia.
+#
+# Atenção: em repositório público o GitHub desliga os agendamentos depois de 60 dias sem
+# commit. Se aparecer o aviso no Actions, reative em Actions > Manter o banco ativo.
 name: Manter o banco ativo
 
 on:
   schedule:
-    - cron: "17 9 * * *" # todo dia, 06:17 em Blumenau
+    - cron: "17 9 * * *"  # 06:17 em Blumenau
+    - cron: "47 21 * * *" # 18:47 em Blumenau
   workflow_dispatch:
 
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Chamar vagas.agora() no Supabase
         env:
           URL: https://hsfsejmhltkxiwniuunf.supabase.co
           CHAVE: sb_publishable_wm8PKvRSGzwYI8cdqi9pKQ__ToBX3oW
         run: |
-          codigo=$(curl -s -o resposta.txt -w "%{http_code}" -X POST "$URL/rest/v1/rpc/agora" \
-            -H "apikey: $CHAVE" -H "Authorization: Bearer $CHAVE" \
-            -H "Content-Profile: vagas" -H "Content-Type: application/json" -d '{}')
-          echo "HTTP $codigo: $(cat resposta.txt)"
-          test "$codigo" = "200"
+          for tentativa in 1 2 3 4 5 6; do
+            case $tentativa in
+              1|2) dns=""; origem="DNS do runner" ;;
+              3|5) dns="--doh-url https://1.1.1.1/dns-query"; origem="DoH Cloudflare" ;;
+              *)   dns="--doh-url https://8.8.8.8/dns-query"; origem="DoH Google" ;;
+            esac
+            saida=0
+            rm -f resposta.txt
+            codigo=$(curl -s -o resposta.txt -w "%{http_code}" --connect-timeout 10 --max-time 30 $dns \
+              -X POST "$URL/rest/v1/rpc/agora" \
+              -H "apikey: $CHAVE" -H "Authorization: Bearer $CHAVE" \
+              -H "Content-Profile: vagas" -H "Content-Type: application/json" -d '{}') || saida=$?
+            echo "Tentativa $tentativa ($origem): HTTP $codigo, curl $saida, resposta: $(cat resposta.txt 2>/dev/null)"
+            if [ "$codigo" = "200" ]; then
+              exit 0
+            fi
+            [ $tentativa -lt 6 ] && sleep 20
+          done
+          echo "::error::O Supabase não respondeu 200 em 6 tentativas. Confira se o projeto foi pausado no painel."
+          exit 1
